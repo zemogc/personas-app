@@ -15,7 +15,7 @@
 
 <div>
     <x-input-label for="pais_capi" value="Municipio capital" />
-    <x-select-input id="pais_capi" name="pais_capi" class="mt-1 block w-full" :options="$municipios->pluck('muni_nomb', 'muni_codi')" :selected="old('pais_capi', $pais?->pais_capi)" placeholder="Sin capital" />
+    <x-select-input id="pais_capi" name="pais_capi" class="mt-1 block w-full" :options="$municipios->mapWithKeys(fn ($m) => [$m->muni_codi => $m->muni_nomb.' ('.$m->departamento->depa_nomb.')'])" :selected="old('pais_capi', $pais?->pais_capi)" placeholder="Sin capital" />
     <x-input-error :messages="$errors->get('pais_capi')" class="mt-2" />
 </div>
 

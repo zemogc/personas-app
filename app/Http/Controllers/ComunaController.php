@@ -58,6 +58,6 @@ class ComunaController extends Controller
 
     private function municipios()
     {
-        return Municipio::orderBy('muni_nomb')->get();
+        return Municipio::with('departamento')->orderBy('muni_nomb')->get();
     }
 }

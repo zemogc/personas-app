@@ -6,6 +6,7 @@ use App\Http\Requests\DepartamentoRequest;
 use App\Models\Departamento;
 use App\Models\Pais;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class DepartamentoController extends Controller
 {
@@ -44,6 +45,15 @@ class DepartamentoController extends Controller
 
     public function update(DepartamentoRequest $request, Departamento $departamento)
     {
+        $capital = $departamento->pais->pais_capi;
+
+        if (strtoupper($request->validated('pais_codi')) !== $departamento->pais_codi
+            && $capital !== null && $departamento->municipios()->whereKey($capital)->exists()) {
+            throw ValidationException::withMessages([
+                'pais_codi' => 'El departamento contiene la capital de su país; no se puede mover a otro país.',
+            ]);
+        }
+
         $departamento->update($request->validated());
 
         return redirect()->route('departamentos.index')->with('success', 'Departamento actualizado correctamente.');
