@@ -5,6 +5,7 @@ namespace Tests\Feature\Geografia;
 use App\Models\Comuna;
 use App\Models\Departamento;
 use App\Models\Municipio;
+use App\Models\Pais;
 
 class MunicipioTest extends CrudConPadreTestCase
 {
@@ -28,5 +29,15 @@ class MunicipioTest extends CrudConPadreTestCase
     protected function parentNameColumn(): string
     {
         return 'depa_nomb';
+    }
+
+    public function test_no_elimina_un_municipio_que_es_capital()
+    {
+        $capital = Municipio::factory()->create();
+        Pais::factory()->create(['pais_capi' => $capital->muni_codi]);
+
+        $this->delete(route('municipios.destroy', $capital))->assertSessionHas('error');
+
+        $this->assertDatabaseHas('tb_municipio', ['muni_codi' => $capital->muni_codi]);
     }
 }
