@@ -41,7 +41,9 @@ class PaisRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('pais_codi')) {
+        // Solo texto: un arreglo (pais_codi[]=x) hacía fallar strtoupper con un 500;
+        // así llega a la regla 'alpha' y responde un error de validación.
+        if (is_string($this->input('pais_codi'))) {
             $this->merge(['pais_codi' => strtoupper(trim($this->input('pais_codi')))]);
         }
     }

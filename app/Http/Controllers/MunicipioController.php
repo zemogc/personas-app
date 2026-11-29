@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MunicipioRequest;
 use App\Models\Departamento;
 use App\Models\Municipio;
+use App\Models\Pais;
 use Illuminate\Http\Request;
 
 class MunicipioController extends Controller
@@ -49,6 +50,13 @@ class MunicipioController extends Controller
         if ($municipio->comunas()->exists()) {
             return redirect()->route('municipios.index')
                 ->with('error', 'No se puede eliminar el municipio porque tiene comunas asociadas.');
+        }
+
+        // tb_pais.pais_capi no tiene llave foránea: borrar la capital dejaría al país
+        // apuntando a un municipio inexistente.
+        if (Pais::where('pais_capi', $municipio->muni_codi)->exists()) {
+            return redirect()->route('municipios.index')
+                ->with('error', 'No se puede eliminar el municipio porque es la capital de un país.');
         }
 
         $municipio->delete();

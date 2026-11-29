@@ -120,4 +120,12 @@ class PaisTest extends TestCase
 
         $this->assertDatabaseHas('tb_pais', ['pais_codi' => $pais->pais_codi]);
     }
+
+    public function test_codigo_que_no_es_texto_es_un_error_de_validacion()
+    {
+        $this->post(route('paises.store'), ['pais_codi' => ['x'], 'pais_nomb' => 'Colombia'])
+            ->assertSessionHasErrors('pais_codi');
+
+        $this->assertDatabaseCount('tb_pais', 0);
+    }
 }
