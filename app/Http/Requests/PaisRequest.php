@@ -21,7 +21,7 @@ class PaisRequest extends FormRequest
 
         // El código es la llave primaria: solo se define al crear.
         if ($this->isMethod('post')) {
-            $rules['pais_codi'] = ['required', 'alpha', 'size:3', 'unique:tb_pais,pais_codi'];
+            $rules['pais_codi'] = ['required', 'alpha:ascii', 'size:3', 'unique:tb_pais,pais_codi'];
         }
 
         return $rules;
