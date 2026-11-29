@@ -30,4 +30,16 @@ class DepartamentoRequest extends FormRequest
             'pais_codi' => 'país',
         ];
     }
+
+    /**
+     * El código de país se guarda en mayúsculas (ver PaisRequest). En MySQL "col" pasaba
+     * exists y la llave foránea (collation _ci) y quedaba en minúsculas: ->with('pais')
+     * empareja en PHP, distinguiendo mayúsculas, y el listado daba un 500 con pais null.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('pais_codi'))) {
+            $this->merge(['pais_codi' => strtoupper(trim($this->input('pais_codi')))]);
+        }
+    }
 }
