@@ -16,7 +16,7 @@ class MunicipioRequest extends FormRequest
     {
         return [
             'muni_nomb' => ['required', 'string', 'max:50'],
-            'depa_codi' => ['required', 'exists:tb_departamento,depa_codi'],
+            'depa_codi' => ['required', 'integer', 'exists:tb_departamento,depa_codi'],
         ];
     }
 

@@ -16,7 +16,7 @@ class DepartamentoRequest extends FormRequest
     {
         return [
             'depa_nomb' => ['required', 'string', 'max:50'],
-            'pais_codi' => ['required', 'exists:tb_pais,pais_codi'],
+            'pais_codi' => ['required', 'string', 'exists:tb_pais,pais_codi'],
         ];
     }
 
