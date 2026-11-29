@@ -6,7 +6,7 @@
 
 <div>
     <x-input-label for="muni_codi" value="Municipio" />
-    <x-select-input id="muni_codi" name="muni_codi" class="mt-1 block w-full" :options="$municipios->pluck('muni_nomb', 'muni_codi')" :selected="old('muni_codi', $comuna?->muni_codi)" placeholder="Seleccione una opción" required />
+    <x-select-input id="muni_codi" name="muni_codi" class="mt-1 block w-full" :options="$municipios->mapWithKeys(fn ($m) => [$m->muni_codi => $m->muni_nomb.' ('.$m->departamento->depa_nomb.')'])" :selected="old('muni_codi', $comuna?->muni_codi)" placeholder="Seleccione una opción" required />
     <x-input-error :messages="$errors->get('muni_codi')" class="mt-2" />
 </div>
 
