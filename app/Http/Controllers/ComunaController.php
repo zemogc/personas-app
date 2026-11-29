@@ -11,6 +11,11 @@ class ComunaController extends Controller
 {
     public function index(Request $request)
     {
+        // ?q[]=x llegaba como arreglo: TypeError en buscar() y en la vista (500).
+        if (! is_string($request->query('q'))) {
+            $request->query->remove('q');
+        }
+
         $comunas = Comuna::with('municipio')
             ->buscar($request->query('q'))
             ->orderBy('comu_nomb')

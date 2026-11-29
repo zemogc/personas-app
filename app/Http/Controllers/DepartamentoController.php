@@ -11,6 +11,11 @@ class DepartamentoController extends Controller
 {
     public function index(Request $request)
     {
+        // ?q[]=x llegaba como arreglo: TypeError en buscar() y en la vista (500).
+        if (! is_string($request->query('q'))) {
+            $request->query->remove('q');
+        }
+
         $departamentos = Departamento::with('pais')
             ->buscar($request->query('q'))
             ->orderBy('depa_nomb')

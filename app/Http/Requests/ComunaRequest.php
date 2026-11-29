@@ -16,7 +16,7 @@ class ComunaRequest extends FormRequest
     {
         return [
             'comu_nomb' => ['required', 'string', 'max:50'],
-            'muni_codi' => ['required', 'exists:tb_municipio,muni_codi'],
+            'muni_codi' => ['required', 'integer', 'exists:tb_municipio,muni_codi'],
         ];
     }
 
