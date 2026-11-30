@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Departamento;
+use App\Rules\NombreNoRepetidoEnElPadre;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,7 +17,10 @@ class DepartamentoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'depa_nomb' => ['required', 'string', 'max:50'],
+            'depa_nomb' => ['required', 'string', 'max:50', new NombreNoRepetidoEnElPadre(
+                Departamento::class, 'pais_codi', $this->input('pais_codi'), $this->route('departamento'),
+                'Ya existe un departamento con ese nombre en el país seleccionado.',
+            )],
             'pais_codi' => ['required', 'string', 'exists:tb_pais,pais_codi'],
         ];
     }

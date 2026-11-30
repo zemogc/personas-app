@@ -53,7 +53,7 @@
                             @empty
                                 <tr>
                                     <td colspan="{{ Gate::allows('gestionar-geografia') ? 4 : 3 }}" class="px-4 py-6 text-center text-gray-500">
-                                        {{ request()->filled('q') ? 'No hay resultados para «'.request('q').'».' : 'No hay registros.' }}
+                                        {{ filled(request()->query('q')) ? 'No hay resultados para «'.request()->query('q').'».' : 'No hay registros.' }}
                                     </td>
                                 </tr>
                             @endforelse
