@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -26,13 +28,20 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $conCorreoAnterior = clone $user;
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user->fill($request->validated());
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+
+            // El enlace de restablecimiento se guarda por correo, no por usuario: si quedaba
+            // vivo, quien después usara el correo anterior podía perder su cuenta con él.
+            $this->borrarEnlaceDeRestablecimiento($conCorreoAnterior);
         }
 
-        $request->user()->save();
+        $user->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -50,11 +59,20 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        // Sin esto el enlace de restablecimiento pendiente sobrevivía a la cuenta (con el correo
+        // de quien se dio de baja) y servía para la cuenta nueva que se registrara con ese correo.
+        $this->borrarEnlaceDeRestablecimiento($user);
+
         $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+
+    private function borrarEnlaceDeRestablecimiento(User $user): void
+    {
+        Password::broker()->deleteToken($user);
     }
 }

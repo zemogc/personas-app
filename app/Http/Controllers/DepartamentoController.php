@@ -20,6 +20,7 @@ class DepartamentoController extends Controller
         $departamentos = Departamento::with('pais')
             ->buscar($request->query('q'))
             ->orderBy('depa_nomb')
+            ->orderBy('depa_codi')
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 

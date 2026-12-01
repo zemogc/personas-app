@@ -21,6 +21,7 @@ class MunicipioController extends Controller
         $municipios = Municipio::with('departamento')
             ->buscar($request->query('q'))
             ->orderBy('muni_nomb')
+            ->orderBy('muni_codi')
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
