@@ -31,7 +31,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
+// El perfil queda fuera de 'verified' para poder corregir un correo mal escrito.
+Route::middleware(['auth', 'verified'])->group(function () {
     $geografia = [
         'paises' => PaisController::class,
         'departamentos' => DepartamentoController::class,

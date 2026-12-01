@@ -24,7 +24,7 @@ class DepartamentoController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
-        return view('departamentos.index', compact('departamentos'));
+        return $this->paginaFueraDeRango($departamentos) ?? view('departamentos.index', compact('departamentos'));
     }
 
     public function create()
@@ -62,12 +62,12 @@ class DepartamentoController extends Controller
 
     public function destroy(Departamento $departamento)
     {
-        if ($departamento->municipios()->exists()) {
+        // La llave foránea también lo impide si otro administrador crea un hijo entre la
+        // comprobación y el borrado: antes eso era un 500.
+        if ($departamento->municipios()->exists() || ! $this->borrarSiNoTieneDependientes($departamento)) {
             return redirect()->route('departamentos.index')
                 ->with('error', 'No se puede eliminar el departamento porque tiene municipios asociados.');
         }
-
-        $departamento->delete();
 
         return redirect()->route('departamentos.index')->with('success', 'Departamento eliminado correctamente.');
     }

@@ -25,7 +25,7 @@ class MunicipioController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
-        return view('municipios.index', compact('municipios'));
+        return $this->paginaFueraDeRango($municipios) ?? view('municipios.index', compact('municipios'));
     }
 
     public function create()
@@ -63,11 +63,6 @@ class MunicipioController extends Controller
 
     public function destroy(Municipio $municipio)
     {
-        if ($municipio->comunas()->exists()) {
-            return redirect()->route('municipios.index')
-                ->with('error', 'No se puede eliminar el municipio porque tiene comunas asociadas.');
-        }
-
         // tb_pais.pais_capi no tiene llave foránea: borrar la capital dejaría al país
         // apuntando a un municipio inexistente.
         if (Pais::where('pais_capi', $municipio->muni_codi)->exists()) {
@@ -75,7 +70,12 @@ class MunicipioController extends Controller
                 ->with('error', 'No se puede eliminar el municipio porque es la capital de un país.');
         }
 
-        $municipio->delete();
+        // La llave foránea también lo impide si otro administrador crea un hijo entre la
+        // comprobación y el borrado: antes eso era un 500.
+        if ($municipio->comunas()->exists() || ! $this->borrarSiNoTieneDependientes($municipio)) {
+            return redirect()->route('municipios.index')
+                ->with('error', 'No se puede eliminar el municipio porque tiene comunas asociadas.');
+        }
 
         return redirect()->route('municipios.index')->with('success', 'Municipio eliminado correctamente.');
     }

@@ -3,12 +3,17 @@
 namespace App\Models;
 
 use App\Enums\Rol;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+/**
+ * MustVerifyEmail: sin él, registrarse no enviaba el enlace de verificación y el middleware
+ * 'verified' dejaba pasar a todos, aunque la pantalla /verify-email decía que ya se había enviado.
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
 

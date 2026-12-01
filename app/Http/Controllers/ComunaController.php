@@ -23,7 +23,7 @@ class ComunaController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
-        return view('comunas.index', compact('comunas'));
+        return $this->paginaFueraDeRango($comunas) ?? view('comunas.index', compact('comunas'));
     }
 
     public function create()

@@ -23,7 +23,7 @@ class PaisController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
-        return view('paises.index', compact('paises'));
+        return $this->paginaFueraDeRango($paises) ?? view('paises.index', compact('paises'));
     }
 
     public function create()
@@ -53,12 +53,12 @@ class PaisController extends Controller
 
     public function destroy(Pais $pais)
     {
-        if ($pais->departamentos()->exists()) {
+        // La llave foránea también lo impide si otro administrador crea un hijo entre la
+        // comprobación y el borrado: antes eso era un 500.
+        if ($pais->departamentos()->exists() || ! $this->borrarSiNoTieneDependientes($pais)) {
             return redirect()->route('paises.index')
                 ->with('error', 'No se puede eliminar el país porque tiene departamentos asociados.');
         }
-
-        $pais->delete();
 
         return redirect()->route('paises.index')->with('success', 'País eliminado correctamente.');
     }
