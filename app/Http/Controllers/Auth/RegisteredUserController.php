@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Egulias\EmailValidator\Validation\MessageIDValidation;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,9 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
+            // MessageIDValidation es la que aplica Symfony Mime al enviar: con solo 'email' se
+            // aceptaba «juan(comentario)@example.com» y luego enviarle un correo daba un 500.
+            'email' => ['required', 'string', 'email:rfc,'.MessageIDValidation::class, 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
