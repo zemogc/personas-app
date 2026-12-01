@@ -19,6 +19,7 @@ class PaisController extends Controller
         $paises = Pais::with('capital')
             ->buscar($request->query('q'))
             ->orderBy('pais_nomb')
+            ->orderBy('pais_codi')
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
@@ -27,7 +28,8 @@ class PaisController extends Controller
 
     public function create()
     {
-        return view('paises.new', ['municipios' => $this->municipios()]);
+        // Un país nuevo no tiene municipios: la capital se elige al editarlo.
+        return view('paises.new', ['municipios' => collect()]);
     }
 
     public function store(PaisRequest $request)
@@ -39,7 +41,7 @@ class PaisController extends Controller
 
     public function edit(Pais $pais)
     {
-        return view('paises.edit', ['pais' => $pais, 'municipios' => $this->municipios()]);
+        return view('paises.edit', ['pais' => $pais, 'municipios' => $this->municipios($pais)]);
     }
 
     public function update(PaisRequest $request, Pais $pais)
@@ -61,8 +63,11 @@ class PaisController extends Controller
         return redirect()->route('paises.index')->with('success', 'País eliminado correctamente.');
     }
 
-    private function municipios()
+    private function municipios(Pais $pais)
     {
-        return Municipio::with('departamento')->orderBy('muni_nomb')->get();
+        return Municipio::with('departamento')
+            ->whereHas('departamento', fn ($q) => $q->where('pais_codi', $pais->pais_codi))
+            ->orderBy('muni_nomb')
+            ->get();
     }
 }

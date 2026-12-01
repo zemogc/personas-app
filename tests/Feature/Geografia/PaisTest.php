@@ -87,7 +87,7 @@ class PaisTest extends TestCase
     public function test_actualiza_sin_permitir_cambiar_el_codigo()
     {
         $pais = Pais::factory()->create(['pais_codi' => 'COL']);
-        $capital = Municipio::factory()->create();
+        $capital = Municipio::factory()->for(Departamento::factory()->for($pais))->create();
 
         $this->put(route('paises.update', $pais), [
             'pais_codi' => 'XXX',

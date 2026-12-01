@@ -23,6 +23,7 @@ class DashboardController extends Controller
             ->withCount('municipios')
             ->orderByDesc('municipios_count')
             ->orderBy('depa_nomb')
+            ->orderBy('depa_codi')
             ->limit(5)
             ->get();
 

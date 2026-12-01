@@ -19,6 +19,7 @@ class ComunaController extends Controller
         $comunas = Comuna::with('municipio')
             ->buscar($request->query('q'))
             ->orderBy('comu_nomb')
+            ->orderBy('comu_codi')
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
