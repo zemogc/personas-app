@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RecuerdaElListado;
 use App\Http\Requests\MunicipioRequest;
 use App\Models\Departamento;
 use App\Models\Municipio;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class MunicipioController extends Controller
 {
+    use RecuerdaElListado;
+
     public function index(Request $request)
     {
         // ?q[]=x llegaba como arreglo: TypeError en buscar() y en la vista (500).
@@ -24,6 +27,10 @@ class MunicipioController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
+        if ($redireccion = $this->recordarListado($request, 'municipios', $municipios)) {
+            return $redireccion;
+        }
+
         return view('municipios.index', compact('municipios'));
     }
 
@@ -36,7 +43,7 @@ class MunicipioController extends Controller
     {
         Municipio::create($request->validated());
 
-        return redirect()->route('municipios.index')->with('success', 'Municipio creado correctamente.');
+        return $this->volverAlListado('municipios')->with('success', 'Municipio creado correctamente.');
     }
 
     public function edit(Municipio $municipio)
@@ -57,26 +64,26 @@ class MunicipioController extends Controller
 
         $municipio->update($request->validated());
 
-        return redirect()->route('municipios.index')->with('success', 'Municipio actualizado correctamente.');
+        return $this->volverAlListado('municipios')->with('success', 'Municipio actualizado correctamente.');
     }
 
     public function destroy(Municipio $municipio)
     {
         if ($municipio->comunas()->exists()) {
-            return redirect()->route('municipios.index')
+            return $this->volverAlListado('municipios')
                 ->with('error', 'No se puede eliminar el municipio porque tiene comunas asociadas.');
         }
 
         // tb_pais.pais_capi no tiene llave foránea: borrar la capital dejaría al país
         // apuntando a un municipio inexistente.
         if (Pais::where('pais_capi', $municipio->muni_codi)->exists()) {
-            return redirect()->route('municipios.index')
+            return $this->volverAlListado('municipios')
                 ->with('error', 'No se puede eliminar el municipio porque es la capital de un país.');
         }
 
         $municipio->delete();
 
-        return redirect()->route('municipios.index')->with('success', 'Municipio eliminado correctamente.');
+        return $this->volverAlListado('municipios')->with('success', 'Municipio eliminado correctamente.');
     }
 
     private function departamentos()

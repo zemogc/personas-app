@@ -45,9 +45,13 @@ Route::middleware('auth')->group(function () {
             ->parameters(['paises' => 'pais'])
             ->only('index');
 
+        // Las llaves de departamento, municipio y comuna son enteros. Sin la restricción,
+        // MySQL compara '5abc' (o '5.0') como 5: /municipios/5abc/edit abría y DELETE
+        // borraba el municipio 5 en vez de responder 404.
         Route::resource($recurso, $controlador)
             ->parameters(['paises' => 'pais'])
             ->except(['index', 'show'])
+            ->whereNumber(['departamento', 'municipio', 'comuna'])
             ->middleware('can:gestionar-geografia');
     }
 });

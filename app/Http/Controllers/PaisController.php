@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RecuerdaElListado;
 use App\Http\Requests\PaisRequest;
 use App\Models\Municipio;
 use App\Models\Pais;
@@ -9,6 +10,8 @@ use Illuminate\Http\Request;
 
 class PaisController extends Controller
 {
+    use RecuerdaElListado;
+
     public function index(Request $request)
     {
         // ?q[]=x llegaba como arreglo: TypeError en buscar() y en la vista (500).
@@ -22,6 +25,10 @@ class PaisController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
+        if ($redireccion = $this->recordarListado($request, 'paises', $paises)) {
+            return $redireccion;
+        }
+
         return view('paises.index', compact('paises'));
     }
 
@@ -34,7 +41,7 @@ class PaisController extends Controller
     {
         Pais::create($request->validated());
 
-        return redirect()->route('paises.index')->with('success', 'País creado correctamente.');
+        return $this->volverAlListado('paises')->with('success', 'País creado correctamente.');
     }
 
     public function edit(Pais $pais)
@@ -46,19 +53,19 @@ class PaisController extends Controller
     {
         $pais->update($request->validated());
 
-        return redirect()->route('paises.index')->with('success', 'País actualizado correctamente.');
+        return $this->volverAlListado('paises')->with('success', 'País actualizado correctamente.');
     }
 
     public function destroy(Pais $pais)
     {
         if ($pais->departamentos()->exists()) {
-            return redirect()->route('paises.index')
+            return $this->volverAlListado('paises')
                 ->with('error', 'No se puede eliminar el país porque tiene departamentos asociados.');
         }
 
         $pais->delete();
 
-        return redirect()->route('paises.index')->with('success', 'País eliminado correctamente.');
+        return $this->volverAlListado('paises')->with('success', 'País eliminado correctamente.');
     }
 
     private function municipios()

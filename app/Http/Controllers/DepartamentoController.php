@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RecuerdaElListado;
 use App\Http\Requests\DepartamentoRequest;
 use App\Models\Departamento;
 use App\Models\Pais;
@@ -10,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class DepartamentoController extends Controller
 {
+    use RecuerdaElListado;
+
     public function index(Request $request)
     {
         // ?q[]=x llegaba como arreglo: TypeError en buscar() y en la vista (500).
@@ -23,6 +26,10 @@ class DepartamentoController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
+        if ($redireccion = $this->recordarListado($request, 'departamentos', $departamentos)) {
+            return $redireccion;
+        }
+
         return view('departamentos.index', compact('departamentos'));
     }
 
@@ -35,7 +42,7 @@ class DepartamentoController extends Controller
     {
         Departamento::create($request->validated());
 
-        return redirect()->route('departamentos.index')->with('success', 'Departamento creado correctamente.');
+        return $this->volverAlListado('departamentos')->with('success', 'Departamento creado correctamente.');
     }
 
     public function edit(Departamento $departamento)
@@ -56,19 +63,19 @@ class DepartamentoController extends Controller
 
         $departamento->update($request->validated());
 
-        return redirect()->route('departamentos.index')->with('success', 'Departamento actualizado correctamente.');
+        return $this->volverAlListado('departamentos')->with('success', 'Departamento actualizado correctamente.');
     }
 
     public function destroy(Departamento $departamento)
     {
         if ($departamento->municipios()->exists()) {
-            return redirect()->route('departamentos.index')
+            return $this->volverAlListado('departamentos')
                 ->with('error', 'No se puede eliminar el departamento porque tiene municipios asociados.');
         }
 
         $departamento->delete();
 
-        return redirect()->route('departamentos.index')->with('success', 'Departamento eliminado correctamente.');
+        return $this->volverAlListado('departamentos')->with('success', 'Departamento eliminado correctamente.');
     }
 
     private function paises()

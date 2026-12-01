@@ -21,5 +21,5 @@
 
 <div class="flex items-center gap-4">
     <x-primary-button>Guardar</x-primary-button>
-    <a href="{{ route('paises.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Cancelar</a>
+    <a href="{{ route('paises.index', session('listado.paises', [])) }}" class="text-sm text-gray-600 hover:text-gray-900">Cancelar</a>
 </div>

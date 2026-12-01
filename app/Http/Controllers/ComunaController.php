@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RecuerdaElListado;
 use App\Http\Requests\ComunaRequest;
 use App\Models\Comuna;
 use App\Models\Municipio;
@@ -9,6 +10,8 @@ use Illuminate\Http\Request;
 
 class ComunaController extends Controller
 {
+    use RecuerdaElListado;
+
     public function index(Request $request)
     {
         // ?q[]=x llegaba como arreglo: TypeError en buscar() y en la vista (500).
@@ -22,6 +25,10 @@ class ComunaController extends Controller
             ->paginate(config('geografia.por_pagina'))
             ->withQueryString();
 
+        if ($redireccion = $this->recordarListado($request, 'comunas', $comunas)) {
+            return $redireccion;
+        }
+
         return view('comunas.index', compact('comunas'));
     }
 
@@ -34,7 +41,7 @@ class ComunaController extends Controller
     {
         Comuna::create($request->validated());
 
-        return redirect()->route('comunas.index')->with('success', 'Comuna creada correctamente.');
+        return $this->volverAlListado('comunas')->with('success', 'Comuna creada correctamente.');
     }
 
     public function edit(Comuna $comuna)
@@ -46,14 +53,14 @@ class ComunaController extends Controller
     {
         $comuna->update($request->validated());
 
-        return redirect()->route('comunas.index')->with('success', 'Comuna actualizada correctamente.');
+        return $this->volverAlListado('comunas')->with('success', 'Comuna actualizada correctamente.');
     }
 
     public function destroy(Comuna $comuna)
     {
         $comuna->delete();
 
-        return redirect()->route('comunas.index')->with('success', 'Comuna eliminada correctamente.');
+        return $this->volverAlListado('comunas')->with('success', 'Comuna eliminada correctamente.');
     }
 
     private function municipios()
