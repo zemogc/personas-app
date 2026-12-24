@@ -13,7 +13,7 @@ con búsqueda, roles de usuario e integridad referencial.
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-101_pasando-2EA44F?logo=phpunit&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-145_pasando-2EA44F?logo=phpunit&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
 [Capturas](#capturas) · [Funcionalidades](#funcionalidades) · [Inicio rápido](#inicio-rápido) · [Pruebas](#pruebas) · [Arquitectura](#arquitectura)
@@ -160,7 +160,7 @@ La ruta `GET /up` responde 200 cuando la aplicación está sana (útil para moni
 composer test
 ```
 
-**101 tests y 302 aserciones** cubren, entre otros:
+**146 tests y 505 aserciones** (145 pasan y 1 se omite: el de borrado bloqueado en `ComunaTest`, porque una comuna no tiene registros dependientes) cubren, entre otros:
 
 - CRUD de cada recurso: listado, formularios, creación, validación, edición, eliminación y 404.
 - Borrado bloqueado cuando hay registros dependientes.
