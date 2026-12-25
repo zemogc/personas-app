@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Departamento;
+use App\Rules\NombreNoRepetido;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,8 +16,16 @@ class DepartamentoRequest extends FormRequest
      */
     public function rules(): array
     {
+        $pais = $this->input('pais_codi');
+
         return [
-            'depa_nomb' => ['required', 'string', 'max:50'],
+            // Dos «Antioquia (Colombia)» quedaban indistinguibles en el selector de departamento
+            'depa_nomb' => ['required', 'string', 'max:50', new NombreNoRepetido(
+                Departamento::query()
+                    ->where('pais_codi', is_string($pais) ? $pais : null)
+                    ->when($this->route('departamento'), fn ($q, Departamento $actual) => $q->whereKeyNot($actual->getKey())),
+                'depa_nomb',
+            )],
             'pais_codi' => ['required', 'string', 'exists:tb_pais,pais_codi'],
         ];
     }
